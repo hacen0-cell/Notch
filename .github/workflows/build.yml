@@ -1,0 +1,31 @@
+
+name: Build NOTH for macOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build application
+        run: |
+          swift build -c release
+
+      - name: Package application
+        run: |
+          mkdir -p NOTH.app/Contents/MacOS
+          mkdir -p NOTH.app/Contents/Resources
+          cp .build/release/NOTH NOTH.app/Contents/MacOS/
+          cp Info.plist NOTH.app/Contents/
+          ditto -c -k --sequesterRsrc NOTH.app NOTH.zip
+
+      - name: Upload application
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOTH-macOS
+          path: NOTH.zip
